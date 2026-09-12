@@ -1,4 +1,4 @@
--- v1.10
+-- v1.12 RGB + Spin
 
 local Players = game:GetService("Players")
 local CoreGui = game:GetService("CoreGui")
@@ -41,6 +41,12 @@ local bypassInfjumpEnabled = false
 local jumpAirEnabled = false
 local jumpAirHoverY = nil
 local jumpAirOriginalJumpEnabled = nil
+local flySpeed = 50
+local rgbPlayerEnabled = false
+local spinEnabled = false
+local spinSpeed = 100
+local rgbOriginalColors = {}
+local spinOriginalAutoRotate = nil
 
 local autoFishEnabled = false
 local floatLoopEnabled = false
@@ -126,7 +132,7 @@ local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, -100, 1, 0)
 Title.Position = UDim2.fromOffset(14, 0)
 Title.BackgroundTransparency = 1
-Title.Text = "TUKBUNNYPAKJAI1.2"
+Title.Text = "ไอตั้กกี่ขี้ระเบิดหีไอตั้กบันนี้ V.2 Added fly bypassed Noknight"
 Title.TextColor3 = Color3.fromRGB(240, 240, 245)
 Title.TextSize = 17
 Title.Font = Enum.Font.GothamBold
@@ -498,7 +504,7 @@ MiscScroll.Size = UDim2.fromScale(1, 1)
 MiscScroll.BackgroundTransparency = 1
 MiscScroll.BorderSizePixel = 0
 MiscScroll.ScrollBarThickness = 4
-MiscScroll.CanvasSize = UDim2.fromOffset(0, 790)
+MiscScroll.CanvasSize = UDim2.fromOffset(0, 1080)
 MiscScroll.Parent = MiscTab
 
 label(
@@ -627,15 +633,55 @@ local BypassInfjumpToggle = button(
 
 local JumpAirToggle = button(
     MiscScroll,
-    "Bypass Fly: OFF",
+    "Fly: OFF",
     UDim2.fromOffset(0, 632),
     UDim2.new(1, -8, 0, 36)
 )
 
+local FlySpeedLabel = label(
+    MiscScroll,
+    "Fly Speed (1-500)",
+    UDim2.fromOffset(0, 676),
+    UDim2.new(1, -8, 0, 24)
+)
+FlySpeedLabel.TextSize = 12
+
+local FlySpeedBar = Instance.new("Frame")
+FlySpeedBar.Size = UDim2.new(0.68, -4, 0, 10)
+FlySpeedBar.Position = UDim2.fromOffset(0, 710)
+FlySpeedBar.BackgroundColor3 = Color3.fromRGB(45, 45, 54)
+FlySpeedBar.BorderSizePixel = 0
+FlySpeedBar.Parent = MiscScroll
+Instance.new("UICorner", FlySpeedBar).CornerRadius = UDim.new(1, 0)
+
+local FlySpeedFill = Instance.new("Frame")
+FlySpeedFill.Size = UDim2.new((flySpeed - 1) / 499, 0, 1, 0)
+FlySpeedFill.BackgroundColor3 = Color3.fromRGB(120, 120, 160)
+FlySpeedFill.BorderSizePixel = 0
+FlySpeedFill.Parent = FlySpeedBar
+Instance.new("UICorner", FlySpeedFill).CornerRadius = UDim.new(1, 0)
+
+local FlySpeedKnob = Instance.new("Frame")
+FlySpeedKnob.Size = UDim2.fromOffset(16, 16)
+FlySpeedKnob.AnchorPoint = Vector2.new(0.5, 0.5)
+FlySpeedKnob.Position = UDim2.new((flySpeed - 1) / 499, 0, 0.5, 0)
+FlySpeedKnob.BackgroundColor3 = Color3.fromRGB(235, 235, 245)
+FlySpeedKnob.BorderSizePixel = 0
+FlySpeedKnob.Parent = FlySpeedBar
+Instance.new("UICorner", FlySpeedKnob).CornerRadius = UDim.new(1, 0)
+
+local FlySpeedBox = textbox(
+    MiscScroll,
+    tostring(flySpeed),
+    UDim2.new(0.70, 0, 0, 696),
+    UDim2.new(0.30, -8, 0, 36)
+)
+FlySpeedBox.PlaceholderText = "1-500"
+
 local ToolsTitle = label(
     MiscScroll,
     "Tools",
-    UDim2.fromOffset(0, 683),
+    UDim2.fromOffset(0, 752),
     UDim2.new(1, -8, 0, 28)
 )
 ToolsTitle.Font = Enum.Font.GothamBold
@@ -643,9 +689,71 @@ ToolsTitle.Font = Enum.Font.GothamBold
 local BypassDarkDexButton = button(
     MiscScroll,
     "Bypass Dark Dex",
-    UDim2.fromOffset(0, 718),
+    UDim2.fromOffset(0, 787),
     UDim2.new(1, -8, 0, 38)
 )
+
+local EffectsTitle = label(
+    MiscScroll,
+    "Player Effects",
+    UDim2.fromOffset(0, 842),
+    UDim2.new(1, -8, 0, 28)
+)
+EffectsTitle.Font = Enum.Font.GothamBold
+
+local RGBPlayerToggle = button(
+    MiscScroll,
+    "RGB Player: OFF",
+    UDim2.fromOffset(0, 877),
+    UDim2.new(1, -8, 0, 36)
+)
+
+local SpinToggle = button(
+    MiscScroll,
+    "Spin: OFF",
+    UDim2.fromOffset(0, 921),
+    UDim2.new(1, -8, 0, 36)
+)
+
+local SpinSpeedLabel = label(
+    MiscScroll,
+    "Spin Speed (1-500)",
+    UDim2.fromOffset(0, 965),
+    UDim2.new(1, -8, 0, 24)
+)
+SpinSpeedLabel.TextSize = 12
+
+local SpinSpeedBar = Instance.new("Frame")
+SpinSpeedBar.Size = UDim2.new(0.68, -4, 0, 10)
+SpinSpeedBar.Position = UDim2.fromOffset(0, 999)
+SpinSpeedBar.BackgroundColor3 = Color3.fromRGB(45, 45, 54)
+SpinSpeedBar.BorderSizePixel = 0
+SpinSpeedBar.Parent = MiscScroll
+Instance.new("UICorner", SpinSpeedBar).CornerRadius = UDim.new(1, 0)
+
+local SpinSpeedFill = Instance.new("Frame")
+SpinSpeedFill.Size = UDim2.new((spinSpeed - 1) / 499, 0, 1, 0)
+SpinSpeedFill.BackgroundColor3 = Color3.fromRGB(255, 80, 180)
+SpinSpeedFill.BorderSizePixel = 0
+SpinSpeedFill.Parent = SpinSpeedBar
+Instance.new("UICorner", SpinSpeedFill).CornerRadius = UDim.new(1, 0)
+
+local SpinSpeedKnob = Instance.new("Frame")
+SpinSpeedKnob.Size = UDim2.fromOffset(16, 16)
+SpinSpeedKnob.AnchorPoint = Vector2.new(0.5, 0.5)
+SpinSpeedKnob.Position = UDim2.new((spinSpeed - 1) / 499, 0, 0.5, 0)
+SpinSpeedKnob.BackgroundColor3 = Color3.fromRGB(245, 245, 250)
+SpinSpeedKnob.BorderSizePixel = 0
+SpinSpeedKnob.Parent = SpinSpeedBar
+Instance.new("UICorner", SpinSpeedKnob).CornerRadius = UDim.new(1, 0)
+
+local SpinSpeedBox = textbox(
+    MiscScroll,
+    tostring(spinSpeed),
+    UDim2.new(0.70, 0, 0, 985),
+    UDim2.new(0.30, -8, 0, 36)
+)
+SpinSpeedBox.PlaceholderText = "1-500"
 
 local function removeESP(player)
     local data = espObjects[player]
@@ -1041,12 +1149,168 @@ local function setJumpAir(state)
     end
 
     JumpAirToggle.Text =
-        "Jump Air: "
+        "Fly: "
         .. (state and "ON" or "OFF")
 end
 
+local flySpeedDragging = false
+
+local function setFlySpeed(value)
+    value = tonumber(value) or flySpeed
+    value = math.clamp(math.floor(value + 0.5), 1, 500)
+    flySpeed = value
+    FlySpeedBox.Text = tostring(value)
+
+    local alpha = (value - 1) / 499
+    FlySpeedFill.Size = UDim2.new(alpha, 0, 1, 0)
+    FlySpeedKnob.Position = UDim2.new(alpha, 0, 0.5, 0)
+end
+
+local function setFlySpeedFromX(x)
+    local width = FlySpeedBar.AbsoluteSize.X
+    if width <= 0 then return end
+    local alpha = math.clamp((x - FlySpeedBar.AbsolutePosition.X) / width, 0, 1)
+    setFlySpeed(1 + alpha * 499)
+end
+
+FlySpeedBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        flySpeedDragging = true
+        setFlySpeedFromX(input.Position.X)
+    end
+end)
+
+FlySpeedKnob.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        flySpeedDragging = true
+        setFlySpeedFromX(input.Position.X)
+    end
+end)
+
+connect(UIS.InputChanged, function(input)
+    if not flySpeedDragging then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+        setFlySpeedFromX(input.Position.X)
+    end
+end)
+
+connect(UIS.InputEnded, function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        flySpeedDragging = false
+    end
+end)
+
+FlySpeedBox.FocusLost:Connect(function()
+    setFlySpeed(FlySpeedBox.Text)
+end)
+
 JumpAirToggle.MouseButton1Click:Connect(function()
     setJumpAir(not jumpAirEnabled)
+end)
+
+local function restoreRGBPlayer()
+    for part, color in pairs(rgbOriginalColors) do
+        if part and part.Parent then
+            pcall(function()
+                part.Color = color
+            end)
+        end
+    end
+    table.clear(rgbOriginalColors)
+end
+
+local function setRGBPlayer(state)
+    rgbPlayerEnabled = state
+    if not state then
+        restoreRGBPlayer()
+    end
+    RGBPlayerToggle.Text = "RGB Player: " .. (state and "ON" or "OFF")
+end
+
+local function setSpin(state)
+    spinEnabled = state
+    local character = getCharacter()
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if state then
+        if humanoid then
+            if spinOriginalAutoRotate == nil then
+                spinOriginalAutoRotate = humanoid.AutoRotate
+            end
+            humanoid.AutoRotate = false
+        end
+    else
+        if humanoid then
+            humanoid.AutoRotate = spinOriginalAutoRotate == nil and true or spinOriginalAutoRotate
+        end
+        spinOriginalAutoRotate = nil
+    end
+    SpinToggle.Text = "Spin: " .. (state and "ON" or "OFF")
+end
+
+local spinSpeedDragging = false
+
+local function setSpinSpeed(value)
+    value = tonumber(value) or spinSpeed
+    value = math.clamp(math.floor(value + 0.5), 1, 500)
+    spinSpeed = value
+    SpinSpeedBox.Text = tostring(value)
+    local alpha = (value - 1) / 499
+    SpinSpeedFill.Size = UDim2.new(alpha, 0, 1, 0)
+    SpinSpeedKnob.Position = UDim2.new(alpha, 0, 0.5, 0)
+end
+
+local function setSpinSpeedFromX(x)
+    local width = SpinSpeedBar.AbsoluteSize.X
+    if width <= 0 then return end
+    local alpha = math.clamp((x - SpinSpeedBar.AbsolutePosition.X) / width, 0, 1)
+    setSpinSpeed(1 + alpha * 499)
+end
+
+RGBPlayerToggle.MouseButton1Click:Connect(function()
+    setRGBPlayer(not rgbPlayerEnabled)
+end)
+
+SpinToggle.MouseButton1Click:Connect(function()
+    setSpin(not spinEnabled)
+end)
+
+SpinSpeedBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        spinSpeedDragging = true
+        setSpinSpeedFromX(input.Position.X)
+    end
+end)
+
+SpinSpeedKnob.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        spinSpeedDragging = true
+        setSpinSpeedFromX(input.Position.X)
+    end
+end)
+
+connect(UIS.InputChanged, function(input)
+    if not spinSpeedDragging then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+        setSpinSpeedFromX(input.Position.X)
+    end
+end)
+
+connect(UIS.InputEnded, function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        spinSpeedDragging = false
+    end
+end)
+
+SpinSpeedBox.FocusLost:Connect(function()
+    setSpinSpeed(SpinSpeedBox.Text)
 end)
 
 BypassDarkDexButton.MouseButton1Click:Connect(function()
@@ -2033,9 +2297,9 @@ task.spawn(function()
     end
 end)
 
--- Jump Air
+-- Fly
 -- Space = up, LeftControl/LeftShift = down, WASD = horizontal.
--- The Y position is held directly so the character does not keep hopping upward.
+-- Fly speed is adjustable from 1-500.
 
 connect(RunService.Heartbeat, function(dt)
     if not jumpAirEnabled then
@@ -2054,7 +2318,7 @@ connect(RunService.Heartbeat, function(dt)
         jumpAirHoverY = root.Position.Y
     end
 
-    -- Stop Roblox's normal jump impulse while Jump Air owns vertical movement.
+    -- Stop Roblox's normal jump impulse while Fly owns vertical movement.
     humanoid.Jump = false
 
     local cameraCF = Camera.CFrame
@@ -2080,7 +2344,7 @@ connect(RunService.Heartbeat, function(dt)
         move = move.Unit
     end
 
-    local verticalSpeed = 15
+    local verticalSpeed = flySpeed
 
     if UIS:IsKeyDown(Enum.KeyCode.Space) then
         jumpAirHoverY += verticalSpeed * dt
@@ -2092,7 +2356,7 @@ connect(RunService.Heartbeat, function(dt)
         jumpAirHoverY -= verticalSpeed * dt
     end
 
-    local horizontalSpeed = 20
+    local horizontalSpeed = flySpeed
     local current = root.AssemblyLinearVelocity
     local x = current.X * 0.15
     local z = current.Z * 0.15
@@ -2115,6 +2379,34 @@ connect(RunService.Heartbeat, function(dt)
             jumpAirHoverY,
             pos.Z
         ) * rotation
+    end
+end)
+
+-- RGB Player / Spin
+
+connect(RunService.Heartbeat, function(dt)
+    local character = getCharacter()
+    if rgbPlayerEnabled and character then
+        local hue = (os.clock() * 0.22) % 1
+        local color = Color3.fromHSV(hue, 1, 1)
+        for _, obj in ipairs(character:GetDescendants()) do
+            if obj:IsA("BasePart") and obj.Name ~= "HumanoidRootPart" then
+                if rgbOriginalColors[obj] == nil then
+                    rgbOriginalColors[obj] = obj.Color
+                end
+                obj.Color = color
+            end
+        end
+    end
+
+    if spinEnabled and character then
+        local humanoid = character:FindFirstChildOfClass("Humanoid")
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if humanoid and root and humanoid.Health > 0 then
+            humanoid.AutoRotate = false
+            root.AssemblyAngularVelocity = Vector3.zero
+            root.CFrame = root.CFrame * CFrame.Angles(0, math.rad(spinSpeed) * dt, 0)
+        end
     end
 end)
 
@@ -2210,7 +2502,7 @@ end)
 
 local CreditTitle = label(
     CreditTab,
-    "TUKBUNNYPAKJAI1.2",
+    "KEYEYSจัดพักใจ",
     UDim2.fromOffset(0, 80),
     UDim2.new(1, 0, 0, 40)
 )
@@ -2304,36 +2596,47 @@ connect(LocalPlayer.CharacterAdded, function()
         setJumpAir(true)
     end
 
+    if rgbPlayerEnabled then
+        table.clear(rgbOriginalColors)
+        setRGBPlayer(true)
+    end
+
+    if spinEnabled then
+        spinOriginalAutoRotate = nil
+        setSpin(true)
+    end
+
     if not spectatingPlayer then
         stopSpectate()
     end
 end)
 
--- Minimize
-
-local minimized = false
-local normalSize = Main.Size
+-- Minimize / Drag state
+env.KEYEYS_UI_STATE = {
+    minimized = false,
+    normalSize = Main.Size,
+    dragging = false,
+    dragStart = nil,
+    startPos = nil,
+    rgbThemeAccumulator = 0
+}
 
 Minimize.MouseButton1Click:Connect(function()
-    minimized = not minimized
+    local state = env.KEYEYS_UI_STATE
+    state.minimized = not state.minimized
+    Sidebar.Visible = not state.minimized
+    Content.Visible = not state.minimized
 
-    Sidebar.Visible = not minimized
-    Content.Visible = not minimized
-
-    if minimized then
+    if state.minimized then
         Main.Size = UDim2.fromOffset(420, 45)
         Minimize.Text = "+"
     else
-        Main.Size = normalSize
+        Main.Size = state.normalSize
         Minimize.Text = "—"
     end
 end)
 
 -- Drag
-
-local dragging = false
-local dragStart
-local startPos
 
 Top.InputBegan:Connect(function(input)
     if input.UserInputType
@@ -2341,9 +2644,10 @@ Top.InputBegan:Connect(function(input)
         or input.UserInputType
         == Enum.UserInputType.Touch then
 
-        dragging = true
-        dragStart = input.Position
-        startPos = Main.Position
+        local state = env.KEYEYS_UI_STATE
+        state.dragging = true
+        state.dragStart = input.Position
+        state.startPos = Main.Position
     end
 end)
 
@@ -2353,12 +2657,13 @@ Top.InputEnded:Connect(function(input)
         or input.UserInputType
         == Enum.UserInputType.Touch then
 
-        dragging = false
+        env.KEYEYS_UI_STATE.dragging = false
     end
 end)
 
 connect(UIS.InputChanged, function(input)
-    if not dragging then
+    local state = env.KEYEYS_UI_STATE
+    if not state.dragging then
         return
     end
 
@@ -2367,21 +2672,68 @@ connect(UIS.InputChanged, function(input)
         or input.UserInputType
         == Enum.UserInputType.Touch then
 
-        local delta =
-            input.Position - dragStart
+        local delta = input.Position - state.dragStart
 
         Main.Position = UDim2.new(
-            startPos.X.Scale,
-            startPos.X.Offset + delta.X,
-            startPos.Y.Scale,
-            startPos.Y.Offset + delta.Y
+            state.startPos.X.Scale,
+            state.startPos.X.Offset + delta.X,
+            state.startPos.Y.Scale,
+            state.startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- RGB UI Theme
+
+connect(RunService.RenderStepped, function(dt)
+    local state = env.KEYEYS_UI_STATE
+    state.rgbThemeAccumulator += dt
+    if state.rgbThemeAccumulator < 0.035 then
+        return
+    end
+    state.rgbThemeAccumulator = 0
+
+    local hue = (os.clock() * 0.08) % 1
+    local function rgb(offset, saturation, value)
+        return Color3.fromHSV((hue + offset) % 1, saturation, value)
+    end
+
+    for _, obj in ipairs(Main:GetDescendants()) do
+        if obj:IsA("TextButton") then
+            obj.BackgroundColor3 = rgb(0.12, 0.82, 0.40)
+        elseif obj:IsA("TextBox") then
+            obj.BackgroundColor3 = rgb(0.18, 0.75, 0.34)
+        elseif obj:IsA("ScrollingFrame") and obj.BackgroundTransparency < 1 then
+            obj.BackgroundColor3 = rgb(0.06, 0.78, 0.28)
+        elseif obj:IsA("Frame") and obj.BackgroundTransparency < 1 then
+            obj.BackgroundColor3 = rgb(0.03, 0.78, 0.30)
+        end
+    end
+
+    Main.BackgroundColor3 = rgb(0, 0.82, 0.24)
+    Top.BackgroundColor3 = rgb(0.04, 0.86, 0.34)
+    Sidebar.BackgroundColor3 = rgb(0.09, 0.82, 0.28)
+    MainStroke.Color = rgb(0.18, 1, 1)
+    Minimize.BackgroundColor3 = rgb(0.28, 0.90, 0.50)
+    Close.BackgroundColor3 = rgb(0.84, 0.90, 0.55)
+    FlySpeedFill.BackgroundColor3 = rgb(0.42, 1, 1)
+    SpinSpeedFill.BackgroundColor3 = rgb(0.62, 1, 1)
+    FlySpeedKnob.BackgroundColor3 = Color3.new(1, 1, 1)
+    SpinSpeedKnob.BackgroundColor3 = Color3.new(1, 1, 1)
+
+    for tabName, btn in pairs(TabButtons) do
+        local active = Tabs[tabName] and Tabs[tabName].Visible
+        btn.BackgroundColor3 = rgb(
+            active and 0.32 or 0.14,
+            active and 0.96 or 0.78,
+            active and 0.62 or 0.36
         )
     end
 end)
 
 -- Cleanup
 
-local function cleanup()
+env.KEYEYS_CLEANUP = function()
     if closed then
         return
     end
@@ -2398,6 +2750,8 @@ local function cleanup()
     setBypassNoclip(false)
     setBypassInfjump(false)
     setJumpAir(false)
+    setRGBPlayer(false)
+    setSpin(false)
 
     clearVoiceESP()
     clearFloatESP()
@@ -2422,11 +2776,11 @@ local function cleanup()
     if Gui then
         Gui:Destroy()
     end
+
+    env.KEYEYS_UI_STATE = nil
 end
 
-env.KEYEYS_CLEANUP = cleanup
-
-Close.MouseButton1Click:Connect(cleanup)
+Close.MouseButton1Click:Connect(env.KEYEYS_CLEANUP)
 
 refreshSpectateList()
 refreshESPList()
